@@ -1,9 +1,5 @@
-import { View, Text } from 'react-native';
+import { AdopcionScreen } from '../../features/adopcion/AdopcionScreen';
 
-export default function PantallaTemporal() {
-  return (
-    <View style={{ flex: 1, justifyContent: 'center', alignItems: 'center' }}>
-      <Text style={{ fontSize: 16, fontWeight: '600' }}>Sección en desarrollo</Text>
-    </View>
-  );
+export default function AdopcionTab() {
+  return <AdopcionScreen />;
 }
