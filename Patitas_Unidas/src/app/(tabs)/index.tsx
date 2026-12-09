@@ -1,5 +1,5 @@
 import { View, Text, TouchableOpacity } from 'react-native';
-import { cerrarSesion } from '../../features/auth/auth.service';
+import { cerrarSesion } from '@/features/auth/auth.service';
 import { router } from 'expo-router';
 
 export default function RadarScreen() {

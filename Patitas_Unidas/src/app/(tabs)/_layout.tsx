@@ -17,14 +17,18 @@ export default function TabLayout() {
         name="index"
         options={{
           title: 'Radar',
-          tabBarIcon: ({ color }) => <Ionicons name="map" size={24} color={color} />,
+          tabBarIcon: ({ color }) => (
+            <Ionicons name="map" size={24} color={typeof color === 'string' ? color : '#8E8E93'} />
+          ),
         }}
       />
       <Tabs.Screen
         name="adopcion"
         options={{
           title: 'Adopción',
-          tabBarIcon: ({ color }) => <Ionicons name="heart" size={24} color={color} />,
+          tabBarIcon: ({ color }) => (
+            <Ionicons name="heart" size={24} color={typeof color === 'string' ? color : '#8E8E93'} />
+          ),
         }}
       />
       <Tabs.Screen
@@ -53,14 +57,18 @@ export default function TabLayout() {
         name="asistente"
         options={{
           title: 'Asistente IA',
-          tabBarIcon: ({ color }) => <Ionicons name="medkit" size={24} color={color} />,
+          tabBarIcon: ({ color }) => (
+            <Ionicons name="medkit" size={24} color={typeof color === 'string' ? color : '#8E8E93'} />
+          ),
         }}
       />
       <Tabs.Screen
         name="perfil"
         options={{
           title: 'Comunidad',
-          tabBarIcon: ({ color }) => <Ionicons name="paw" size={24} color={color} />,
+          tabBarIcon: ({ color }) => (
+            <Ionicons name="paw" size={24} color={typeof color === 'string' ? color : '#8E8E93'} />
+          ),
         }}
       />
     </Tabs>
