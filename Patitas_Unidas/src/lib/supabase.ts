@@ -1,6 +1,7 @@
 // Persistencia local y cliente de Supabase compartido por toda la aplicación.
 import AsyncStorage from '@react-native-async-storage/async-storage';
 import { createClient } from '@supabase/supabase-js';
+import { Platform } from 'react-native';
 
 // URL base del proyecto. Se puede reemplazar al crear otro proyecto de Supabase.
 // Para una sesión persistente, esta URL debe ser la URL pública del proyecto,
