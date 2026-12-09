@@ -1,8 +1,10 @@
+// Define la barra inferior y configura navegación, títulos, colores e iconos de las pestañas.
 import { Tabs } from 'expo-router';
 import { Ionicons } from '@expo/vector-icons';
 import { View } from 'react-native';
 
 export default function TabLayout() {
+  // screenOptions comparte opciones con todas las pestañas: cambiar estos valores afecta la barra completa.
   return (
     <Tabs
       screenOptions={{
@@ -17,14 +19,19 @@ export default function TabLayout() {
         name="index"
         options={{
           title: 'Radar',
-          tabBarIcon: ({ color }) => <Ionicons name="map" size={24} color={color} />,
+          // Si Expo no entrega color, usa el gris configurado para pestañas inactivas.
+          tabBarIcon: ({ color }) => (
+            <Ionicons name="map" size={24} color={typeof color === 'string' ? color : '#8E8E93'} />
+          ),
         }}
       />
       <Tabs.Screen
         name="adopcion"
         options={{
           title: 'Adopción',
-          tabBarIcon: ({ color }) => <Ionicons name="heart" size={24} color={color} />,
+          tabBarIcon: ({ color }) => (
+            <Ionicons name="heart" size={24} color={typeof color === 'string' ? color : '#8E8E93'} />
+          ),
         }}
       />
       <Tabs.Screen
@@ -53,14 +60,18 @@ export default function TabLayout() {
         name="asistente"
         options={{
           title: 'Asistente IA',
-          tabBarIcon: ({ color }) => <Ionicons name="medkit" size={24} color={color} />,
+          tabBarIcon: ({ color }) => (
+            <Ionicons name="medkit" size={24} color={typeof color === 'string' ? color : '#8E8E93'} />
+          ),
         }}
       />
       <Tabs.Screen
         name="perfil"
         options={{
           title: 'Comunidad',
-          tabBarIcon: ({ color }) => <Ionicons name="paw" size={24} color={color} />,
+          tabBarIcon: ({ color }) => (
+            <Ionicons name="paw" size={24} color={typeof color === 'string' ? color : '#8E8E93'} />
+          ),
         }}
       />
     </Tabs>
