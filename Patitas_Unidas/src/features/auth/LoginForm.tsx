@@ -1,23 +1,30 @@
+// Componentes visuales e imports necesarios para crear el formulario de inicio de sesión.
 import React, { useState } from 'react';
 import { View, Text, TextInput, TouchableOpacity, StyleSheet, Alert } from 'react-native';
 import { useForm, Controller } from 'react-hook-form';
 import { zodResolver } from '@hookform/resolvers/zod';
+import { router } from 'expo-router';
 import { loginSchema, LoginFormData } from './auth.schema';
 import { iniciarSesion } from './auth.service';
-import { router } from 'expo-router';
 
 export function LoginForm() {
+  // Estado de carga: evita doble envío y cambia el texto del botón mientras inicia sesión.
   const [cargando, setCargando] = useState(false);
 
+  // Configura react-hook-form: control conecta inputs, zod valida y errors contiene los mensajes.
   const { control, handleSubmit, formState: { errors } } = useForm<LoginFormData>({
     resolver: zodResolver(loginSchema),
     defaultValues: { email: '', password: '' },
   });
 
+  // Se ejecuta solo si Zod acepta los datos. Puede cambiarse para usar otro destino después del login.
+  // Valida los datos y controla el bloqueo visual durante la petición de inicio de sesión.
   const onSubmit = async (data: LoginFormData) => {
     try {
+      // El estado true deshabilita el botón y evita enviar el formulario varias veces.
       setCargando(true);
       await iniciarSesion(data);
+      // replace abre la aplicación principal sin permitir volver a una pantalla autenticada anterior.
       router.replace('/(tabs)');
     } catch {
       Alert.alert('Error al entrar', 'Correo o contraseña incorrectos');
@@ -28,8 +35,10 @@ export function LoginForm() {
 
   return (
     <View style={styles.container}>
+      {/* Modificar este texto cambia el encabezado visible de la pantalla. */}
       <Text style={styles.titulo}>Bienvenido de vuelta</Text>
 
+      {/* Controller registra el correo; el placeholder y keyboardType se pueden personalizar. */}
       <Controller
         control={control}
         name="email"
@@ -44,8 +53,10 @@ export function LoginForm() {
           />
         )}
       />
+      {/* El mensaje proviene del esquema Zod y puede modificarse en auth.schema.ts. */}
       {errors.email && <Text style={styles.error}>{errors.email.message}</Text>}
 
+      {/* Controller registra la contraseña y secureTextEntry oculta los caracteres. */}
       <Controller
         control={control}
         name="password"
@@ -61,6 +72,7 @@ export function LoginForm() {
       />
       {errors.password && <Text style={styles.error}>{errors.password.message}</Text>}
 
+      {/* handleSubmit primero valida con Zod y después ejecuta onSubmit. */}
       <TouchableOpacity
         style={styles.boton}
         onPress={() => void handleSubmit(onSubmit)()}
@@ -69,6 +81,7 @@ export function LoginForm() {
         <Text style={styles.botonTexto}>{cargando ? 'Ingresando...' : 'Iniciar Sesión'}</Text>
       </TouchableOpacity>
 
+      {/* router.back vuelve a la pantalla anterior; router.push cambiaría la navegación. */}
       <TouchableOpacity style={styles.link} onPress={() => router.back()}>
         <Text style={styles.linkTexto}>¿No tienes cuenta? Regístrate aquí</Text>
       </TouchableOpacity>
@@ -76,6 +89,7 @@ export function LoginForm() {
   );
 }
 
+// Estilos locales: cambiar aquí colores, espacios, bordes y tipografía del formulario.
 const styles = StyleSheet.create({
   container: { flex: 1, padding: 24, justifyContent: 'center', backgroundColor: '#FFF9F5' },
   titulo: { fontSize: 24, fontWeight: 'bold', color: '#E65100', marginBottom: 20, textAlign: 'center' },
