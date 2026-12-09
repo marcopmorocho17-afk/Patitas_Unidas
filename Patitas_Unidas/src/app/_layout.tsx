@@ -1,21 +1,18 @@
-import { useEffect, useState } from 'react';
+import { useEffect } from 'react';
 import { Stack, router } from 'expo-router';
 import { supabase } from '../lib/supabase';
-import { Session } from '@supabase/supabase-js';
-
 export default function RootLayout() {
-  const [session, setSession] = useState<Session | null>(null);
-
   useEffect(() => {
     supabase.auth.getSession().then(({ data: { session } }) => {
-      setSession(session);
       if (!session) {
         router.replace('/(auth)/registro');
       }
     });
 
-    const { data: authListener } = supabase.auth.onAuthStateChange((_event, session) => {
-      setSession(session);
+    const { data: authListener } = supabase.auth.onAuthStateChange((event, session) => {
+      if (event === 'SIGNED_OUT' || (!session && event !== 'INITIAL_SESSION')) {
+        router.replace('/(auth)/registro');
+      }
     });
 
     return () => authListener.subscription.unsubscribe();
