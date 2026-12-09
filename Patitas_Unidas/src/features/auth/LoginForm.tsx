@@ -19,7 +19,7 @@ export function LoginForm() {
       setCargando(true);
       await iniciarSesion(data);
       router.replace('/(tabs)');
-    } catch (error: any) {
+    } catch {
       Alert.alert('Error al entrar', 'Correo o contraseña incorrectos');
     } finally {
       setCargando(false);
@@ -61,7 +61,11 @@ export function LoginForm() {
       />
       {errors.password && <Text style={styles.error}>{errors.password.message}</Text>}
 
-      <TouchableOpacity style={styles.boton} onPress={handleSubmit(onSubmit)} disabled={cargando}>
+      <TouchableOpacity
+        style={styles.boton}
+        onPress={() => void handleSubmit(onSubmit)()}
+        disabled={cargando}
+      >
         <Text style={styles.botonTexto}>{cargando ? 'Ingresando...' : 'Iniciar Sesión'}</Text>
       </TouchableOpacity>
 

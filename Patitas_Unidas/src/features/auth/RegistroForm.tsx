@@ -20,8 +20,11 @@ export function RegistroForm() {
       await registrarUsuario(data);
       Alert.alert('¡Bienvenido a Patitas Unidas!', 'Tu cuenta ha sido creada.');
       router.replace('/(tabs)');
-    } catch (error: any) {
-      Alert.alert('Error al registrar', error.message);
+    } catch (error: unknown) {
+      Alert.alert(
+        'Error al registrar',
+        error instanceof Error ? error.message : 'No se pudo crear la cuenta',
+      );
     } finally {
       setCargando(false);
     }
@@ -97,7 +100,11 @@ export function RegistroForm() {
         )}
       />
 
-      <TouchableOpacity style={styles.boton} onPress={handleSubmit(onSubmit)} disabled={cargando}>
+      <TouchableOpacity
+        style={styles.boton}
+        onPress={() => void handleSubmit(onSubmit)()}
+        disabled={cargando}
+      >
         <Text style={styles.botonTexto}>{cargando ? 'Creando cuenta...' : 'Registrarme'}</Text>
       </TouchableOpacity>
 
