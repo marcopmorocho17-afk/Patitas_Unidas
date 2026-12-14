@@ -1,6 +1,14 @@
 import { supabase } from '../../lib/supabase';
 import { RegistroFormData, LoginFormData } from './auth.schema';
 
+export type DatosPersonalesPerfil = {
+  primerNombre: string;
+  segundoNombre: string;
+  primerApellido: string;
+  segundoApellido: string;
+  telefono: string;
+};
+
 // 1. Registrar usuario nuevo y guardar su rol en la tabla 'perfiles'
 export async function registrarUsuario(datos: RegistroFormData) {
   const { data: authData, error: authError } = await supabase.auth.signUp({
@@ -21,6 +29,21 @@ export async function registrarUsuario(datos: RegistroFormData) {
   }
 
   return authData;
+}
+
+export async function actualizarDatosPersonales(datos: DatosPersonalesPerfil) {
+  const { data, error } = await supabase.auth.updateUser({
+    data: {
+      primer_nombre: datos.primerNombre,
+      segundo_nombre: datos.segundoNombre,
+      primer_apellido: datos.primerApellido,
+      segundo_apellido: datos.segundoApellido,
+      telefono: datos.telefono,
+    },
+  });
+
+  if (error) throw error;
+  return data.user;
 }
 
 // 2. Iniciar sesión con un usuario existente

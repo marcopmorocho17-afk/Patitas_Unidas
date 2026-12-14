@@ -1,5 +1,15 @@
 import React, { useState } from 'react';
-import { View, Text, StyleSheet, ScrollView, TouchableOpacity, Image } from 'react-native';
+import {
+  View,
+  Text,
+  StyleSheet,
+  ScrollView,
+  TouchableOpacity,
+  Modal,
+  Pressable,
+} from 'react-native';
+import { Image } from 'expo-image';
+import { AnimatedEntrance } from '../../components/AnimatedEntrance';
 import { useForm, Controller } from 'react-hook-form';
 import { zodResolver } from '@hookform/resolvers/zod';
 import { Ionicons } from '@expo/vector-icons';
@@ -9,6 +19,8 @@ import { MASCOTAS_CUENCA, MascotaAdopcion } from './mascotas.data';
 export function AdopcionScreen() {
   const [preferencias, setPreferencias] = useState<PerfilHogarData | null>(null);
   const [solicitudesEnviadas, setSolicitudesEnviadas] = useState<string[]>([]);
+  const [mascotaSeleccionada, setMascotaSeleccionada] =
+    useState<MascotaAdopcion | null>(null);
 
   const { control, handleSubmit } = useForm<PerfilHogarData>({
     resolver: zodResolver(perfilHogarSchema),
@@ -44,7 +56,8 @@ export function AdopcionScreen() {
   };
 
   return (
-    <ScrollView style={styles.container} contentContainerStyle={{ paddingBottom: 30 }}>
+    <AnimatedEntrance style={{ flex: 1 }}>
+      <ScrollView style={styles.container} contentContainerStyle={{ paddingBottom: 30 }}>
       {/* Bloque de Cuestionario Match */}
       <View style={styles.formCard}>
         <Text style={styles.titulo}>Encuentra tu Match Ideal 🐾</Text>
@@ -113,10 +126,22 @@ export function AdopcionScreen() {
 
         return (
           <View key={mascota.id} style={styles.petCard}>
-            <Image source={{ uri: mascota.foto }} style={styles.petImage} />
-            <View style={styles.matchBadge}>
-              <Text style={styles.matchText}>{match}% Match</Text>
-            </View>
+            <TouchableOpacity
+              style={styles.petImageButton}
+              onPress={() => setMascotaSeleccionada(mascota)}
+              accessibilityRole="button"
+              accessibilityLabel={`Ver detalles de ${mascota.nombre}`}
+            >
+              <Image
+                source={{ uri: mascota.foto }}
+                style={styles.petImage}
+                contentFit="cover"
+                contentPosition={{ left: '50%', top: '24%' }}
+              />
+              <View style={styles.matchBadge}>
+                <Text style={styles.matchText}>{match}% Match</Text>
+              </View>
+            </TouchableOpacity>
 
             <View style={styles.petInfo}>
               <View style={styles.petHeader}>
@@ -140,7 +165,100 @@ export function AdopcionScreen() {
           </View>
         );
       })}
-    </ScrollView>
+      </ScrollView>
+
+      <Modal
+        visible={mascotaSeleccionada !== null}
+        transparent
+        animationType="fade"
+        onRequestClose={() => setMascotaSeleccionada(null)}
+      >
+        {mascotaSeleccionada && (
+          <View style={styles.modalBackdrop}>
+            <Pressable
+              style={StyleSheet.absoluteFill}
+              onPress={() => setMascotaSeleccionada(null)}
+              accessibilityRole="button"
+              accessibilityLabel="Cerrar detalles de la mascota"
+            />
+            <View style={styles.modalCard}>
+              <Image
+                source={{ uri: mascotaSeleccionada.foto }}
+                style={styles.modalImage}
+                contentFit="cover"
+                contentPosition={{ left: '50%', top: '24%' }}
+              />
+              <TouchableOpacity
+                style={styles.modalClose}
+                onPress={() => setMascotaSeleccionada(null)}
+                accessibilityRole="button"
+                accessibilityLabel="Cerrar"
+              >
+                <Ionicons name="close" size={22} color="#342B2A" />
+              </TouchableOpacity>
+
+              <ScrollView
+                style={styles.modalDetails}
+                contentContainerStyle={styles.modalContent}
+                showsVerticalScrollIndicator={false}
+              >
+                <View style={styles.modalTitleRow}>
+                  <Text style={styles.modalTitle}>
+                    {mascotaSeleccionada.nombre}
+                  </Text>
+                  <Text style={styles.modalMatch}>
+                    {calcularMatch(mascotaSeleccionada)}% Match
+                  </Text>
+                </View>
+                <Text style={styles.modalMeta}>
+                  {mascotaSeleccionada.especie} · {mascotaSeleccionada.edad} ·
+                  Energía {mascotaSeleccionada.energia}
+                </Text>
+                <View style={styles.modalFoundation}>
+                  <Ionicons name="paw" size={17} color="#C4543C" />
+                  <Text style={styles.modalFoundationText}>
+                    {mascotaSeleccionada.fundacion}
+                  </Text>
+                </View>
+                <Text style={styles.modalStoryTitle}>Su historia</Text>
+                <Text style={styles.modalStory}>
+                  {mascotaSeleccionada.historia}
+                </Text>
+                <TouchableOpacity
+                  style={[
+                    styles.btnAdoptar,
+                    solicitudesEnviadas.includes(mascotaSeleccionada.id) &&
+                      styles.btnSolicitado,
+                  ]}
+                  disabled={solicitudesEnviadas.includes(
+                    mascotaSeleccionada.id,
+                  )}
+                  onPress={() => {
+                    solicitarAdopcion(mascotaSeleccionada);
+                    setMascotaSeleccionada(null);
+                  }}
+                >
+                  <Ionicons
+                    name={
+                      solicitudesEnviadas.includes(mascotaSeleccionada.id)
+                        ? 'checkmark-circle'
+                        : 'heart'
+                    }
+                    size={18}
+                    color="#FFF"
+                  />
+                  <Text style={styles.btnAdoptarTexto}>
+                    {solicitudesEnviadas.includes(mascotaSeleccionada.id)
+                      ? 'Solicitud Enviada'
+                      : `Quiero adoptar a ${mascotaSeleccionada.nombre}`}
+                  </Text>
+                </TouchableOpacity>
+              </ScrollView>
+            </View>
+          </View>
+        )}
+      </Modal>
+    </AnimatedEntrance>
   );
 }
 
@@ -168,6 +286,7 @@ const styles = StyleSheet.create({
   btnCalcularTexto: { color: '#FFF', fontWeight: 'bold', fontSize: 14 },
   seccionTitulo: { fontSize: 18, fontWeight: 'bold', color: '#222', marginBottom: 12 },
   petCard: { backgroundColor: '#FFF', borderRadius: 14, overflow: 'hidden', marginBottom: 18, elevation: 2 },
+  petImageButton: { position: 'relative' },
   petImage: { width: '100%', height: 190 },
   matchBadge: {
     position: 'absolute',
@@ -196,4 +315,67 @@ const styles = StyleSheet.create({
   },
   btnSolicitado: { backgroundColor: '#6C757D' },
   btnAdoptarTexto: { color: '#FFF', fontWeight: 'bold', fontSize: 14 },
+  modalBackdrop: {
+    flex: 1,
+    padding: 20,
+    backgroundColor: 'rgba(35, 29, 27, 0.62)',
+    justifyContent: 'center',
+    alignItems: 'center',
+  },
+  modalCard: {
+    width: '100%',
+    maxWidth: 480,
+    maxHeight: '88%',
+    backgroundColor: '#FFF',
+    borderRadius: 22,
+    overflow: 'hidden',
+    elevation: 12,
+    shadowColor: '#231D1B',
+    shadowOffset: { width: 0, height: 10 },
+    shadowOpacity: 0.22,
+    shadowRadius: 22,
+  },
+  modalImage: { width: '100%', height: 210, backgroundColor: '#F3E8E2' },
+  modalClose: {
+    position: 'absolute',
+    top: 12,
+    right: 12,
+    width: 40,
+    height: 40,
+    borderRadius: 20,
+    backgroundColor: 'rgba(255, 255, 255, 0.94)',
+    justifyContent: 'center',
+    alignItems: 'center',
+  },
+  modalDetails: { flexShrink: 1 },
+  modalContent: { padding: 20, gap: 12 },
+  modalTitleRow: {
+    flexDirection: 'row',
+    justifyContent: 'space-between',
+    alignItems: 'center',
+    gap: 10,
+  },
+  modalTitle: { fontSize: 24, fontWeight: 'bold', color: '#342B2A' },
+  modalMatch: {
+    overflow: 'hidden',
+    backgroundColor: '#E8F4F0',
+    color: '#26756D',
+    fontSize: 12,
+    fontWeight: 'bold',
+    paddingHorizontal: 10,
+    paddingVertical: 6,
+    borderRadius: 14,
+  },
+  modalMeta: { fontSize: 14, color: '#6E6461' },
+  modalFoundation: { flexDirection: 'row', alignItems: 'center', gap: 7 },
+  modalFoundationText: { fontSize: 14, fontWeight: '600', color: '#C4543C' },
+  modalStoryTitle: { fontSize: 15, fontWeight: 'bold', color: '#342B2A' },
+  modalStory: {
+    fontSize: 14,
+    color: '#5D5552',
+    lineHeight: 21,
+    backgroundColor: '#FFF8F4',
+    padding: 12,
+    borderRadius: 12,
+  },
 });

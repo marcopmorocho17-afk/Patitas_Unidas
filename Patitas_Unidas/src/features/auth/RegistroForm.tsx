@@ -5,6 +5,7 @@ import { zodResolver } from '@hookform/resolvers/zod';
 import { registroSchema, RegistroFormData } from './auth.schema';
 import { registrarUsuario } from './auth.service';
 import { router } from 'expo-router';
+import { AnimatedEntrance } from '../../components/AnimatedEntrance';
 
 export function RegistroForm() {
   const [cargando, setCargando] = useState(false);
@@ -17,9 +18,17 @@ export function RegistroForm() {
   const onSubmit = async (data: RegistroFormData) => {
     try {
       setCargando(true);
-      await registrarUsuario(data);
-      Alert.alert('¡Bienvenido a Patitas Unidas!', 'Tu cuenta ha sido creada.');
-      router.replace('/(tabs)');
+      const resultado = await registrarUsuario(data);
+      if (resultado.session) {
+        Alert.alert('¡Bienvenido a Patitas Unidas!', 'Tu cuenta ha sido creada.');
+        router.replace('/(tabs)');
+      } else {
+        Alert.alert(
+          'Confirma tu correo',
+          'Revisa tu correo electrónico para activar la cuenta antes de iniciar sesión.',
+        );
+        router.replace('/(auth)/login');
+      }
     } catch (error: unknown) {
       Alert.alert(
         'Error al registrar',
@@ -31,7 +40,7 @@ export function RegistroForm() {
   };
 
   return (
-    <View style={styles.container}>
+    <AnimatedEntrance style={styles.container}>
       <Text style={styles.titulo}>Únete a Patitas Unidas</Text>
 
       <Controller
@@ -111,7 +120,7 @@ export function RegistroForm() {
       <TouchableOpacity style={styles.link} onPress={() => router.push('/(auth)/login')}>
         <Text style={styles.linkTexto}>¿Ya tienes cuenta? Inicia sesión aquí</Text>
       </TouchableOpacity>
-    </View>
+    </AnimatedEntrance>
   );
 }
 

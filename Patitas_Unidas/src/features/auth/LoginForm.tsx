@@ -1,10 +1,11 @@
 import React, { useState } from 'react';
-import { View, Text, TextInput, TouchableOpacity, StyleSheet, Alert } from 'react-native';
+import { Text, TextInput, TouchableOpacity, StyleSheet, Alert } from 'react-native';
 import { useForm, Controller } from 'react-hook-form';
 import { zodResolver } from '@hookform/resolvers/zod';
 import { loginSchema, LoginFormData } from './auth.schema';
 import { iniciarSesion } from './auth.service';
 import { router } from 'expo-router';
+import { AnimatedEntrance } from '../../components/AnimatedEntrance';
 
 export function LoginForm() {
   const [cargando, setCargando] = useState(false);
@@ -27,7 +28,7 @@ export function LoginForm() {
   };
 
   return (
-    <View style={styles.container}>
+    <AnimatedEntrance style={styles.container}>
       <Text style={styles.titulo}>Bienvenido de vuelta</Text>
 
       <Controller
@@ -72,7 +73,7 @@ export function LoginForm() {
       <TouchableOpacity style={styles.link} onPress={() => router.back()}>
         <Text style={styles.linkTexto}>¿No tienes cuenta? Regístrate aquí</Text>
       </TouchableOpacity>
-    </View>
+    </AnimatedEntrance>
   );
 }
 
