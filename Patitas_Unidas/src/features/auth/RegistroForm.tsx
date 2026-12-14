@@ -1,3 +1,4 @@
+// Importa React, el estado de carga y los componentes de interfaz usados por el formulario.
 import React, { useState } from 'react';
 import { View, Text, TextInput, TouchableOpacity, StyleSheet, Alert } from 'react-native';
 import { useForm, Controller } from 'react-hook-form';
@@ -8,15 +9,19 @@ import { router } from 'expo-router';
 import { AnimatedEntrance } from '../../components/AnimatedEntrance';
 
 export function RegistroForm() {
+  // Indica si está creando la cuenta. Mientras sea true, se deshabilita el botón y cambia su texto.
   const [cargando, setCargando] = useState(false);
 
+  // Controla los campos, aplica Zod y guarda los errores de validación.
   const { control, handleSubmit, formState: { errors } } = useForm<RegistroFormData>({
     resolver: zodResolver(registroSchema),
     defaultValues: { nombre: '', email: '', password: '', rol: 'ciudadano' },
   });
 
+  // Esta función solo se ejecuta después de que Zod valida correctamente todos los campos.
   const onSubmit = async (data: RegistroFormData) => {
     try {
+      // Bloquea nuevas pulsaciones mientras se comunica con Supabase.
       setCargando(true);
       const resultado = await registrarUsuario(data);
       if (resultado.session) {
@@ -30,11 +35,13 @@ export function RegistroForm() {
         router.replace('/(auth)/login');
       }
     } catch (error: unknown) {
+      // Convierte el error desconocido en un mensaje legible; el texto final puede personalizarse.
       Alert.alert(
         'Error al registrar',
         error instanceof Error ? error.message : 'No se pudo crear la cuenta',
       );
     } finally {
+      // Reactiva el botón cuando termina el proceso, tanto si hubo éxito como si falló.
       setCargando(false);
     }
   };
@@ -43,6 +50,7 @@ export function RegistroForm() {
     <AnimatedEntrance style={styles.container}>
       <Text style={styles.titulo}>Únete a Patitas Unidas</Text>
 
+      {/* Campo nombre: placeholder y estilo pueden cambiarse sin modificar el dato registrado. */}
       <Controller
         control={control}
         name="nombre"
@@ -55,8 +63,10 @@ export function RegistroForm() {
           />
         )}
       />
+      {/* Muestra el mensaje definido en registroSchema cuando el nombre no cumple las reglas. */}
       {errors.nombre && <Text style={styles.error}>{errors.nombre.message}</Text>}
 
+      {/* Campo correo: el teclado muestra formato de email y evita mayúsculas automáticas. */}
       <Controller
         control={control}
         name="email"
@@ -73,6 +83,7 @@ export function RegistroForm() {
       />
       {errors.email && <Text style={styles.error}>{errors.email.message}</Text>}
 
+      {/* Campo contraseña: secureTextEntry oculta cada carácter al escribir. */}
       <Controller
         control={control}
         name="password"
@@ -88,6 +99,7 @@ export function RegistroForm() {
       />
       {errors.password && <Text style={styles.error}>{errors.password.message}</Text>}
 
+      {/* Las opciones deben coincidir con el enum definido en auth.schema.ts. */}
       <Text style={styles.label}>Selecciona tu rol en Cuenca:</Text>
       <Controller
         control={control}
@@ -109,6 +121,7 @@ export function RegistroForm() {
         )}
       />
 
+      {/* handleSubmit valida primero y luego llama a onSubmit si no hay errores. */}
       <TouchableOpacity
         style={styles.boton}
         onPress={() => void handleSubmit(onSubmit)()}
@@ -117,6 +130,7 @@ export function RegistroForm() {
         <Text style={styles.botonTexto}>{cargando ? 'Creando cuenta...' : 'Registrarme'}</Text>
       </TouchableOpacity>
 
+      {/* Navega al inicio de sesión sin reemplazar la pantalla actual. */}
       <TouchableOpacity style={styles.link} onPress={() => router.push('/(auth)/login')}>
         <Text style={styles.linkTexto}>¿Ya tienes cuenta? Inicia sesión aquí</Text>
       </TouchableOpacity>
@@ -124,6 +138,7 @@ export function RegistroForm() {
   );
 }
 
+// Estilos locales. Cambiar colores, bordes, márgenes y tamaños modifica toda la presentación.
 const styles = StyleSheet.create({
   container: { flex: 1, padding: 24, justifyContent: 'center', backgroundColor: '#FFF9F5' },
   titulo: { fontSize: 24, fontWeight: 'bold', color: '#E65100', marginBottom: 20, textAlign: 'center' },

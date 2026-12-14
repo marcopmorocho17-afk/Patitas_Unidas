@@ -1,6 +1,7 @@
+// Esquemas de validación usados por react-hook-form antes de llamar a Supabase.
 import { z } from 'zod';
 
-// Reglas para cuando un usuario nuevo se registra
+// Reglas de registro. Modificar los mínimos y textos para cambiar validaciones o mensajes.
 export const registroSchema = z.object({
   nombre: z.string().min(3, 'El nombre debe tener al menos 3 letras'),
   email: z.string().email('Ingresa un correo electrónico válido'),
@@ -8,12 +9,12 @@ export const registroSchema = z.object({
   rol: z.enum(['ciudadano', 'rescatista', 'fundacion']),
 });
 
-// Reglas para cuando un usuario existente inicia sesión
+// Reglas de inicio de sesión; cambie los mínimos o mensajes en estas líneas.
 export const loginSchema = z.object({
   email: z.string().email('Ingresa un correo electrónico válido'),
   password: z.string().min(6, 'La contraseña debe tener mínimo 6 caracteres'),
 });
 
-// Tipos automáticos para TypeScript
+// Tipos automáticos para TypeScript: permiten reutilizar los datos tipados en formularios y servicios.
 export type RegistroFormData = z.infer<typeof registroSchema>;
 export type LoginFormData = z.infer<typeof loginSchema>;
