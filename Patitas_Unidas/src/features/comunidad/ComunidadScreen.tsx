@@ -47,6 +47,11 @@ export function ComunidadScreen() {
         </TouchableOpacity>
       </View>
 
+      <View style={styles.versionBox}>
+        <Ionicons name="rocket-outline" size={15} color="#E65100" />
+        <Text style={styles.versionTexto}>Versión 1.0 · Primera versión</Text>
+      </View>
+
       {/* Sección de Fundaciones Locales */}
       <Text style={styles.seccionTitulo}>Fundaciones Aliadas en Cuenca</Text>
       <Text style={styles.seccionSubtitulo}>
@@ -110,6 +115,20 @@ const styles = StyleSheet.create({
   },
   textoRol: { fontSize: 11, fontWeight: 'bold', color: '#E65100' },
   btnSalir: { padding: 8, backgroundColor: '#FFEBEE', borderRadius: 10 },
+  versionBox: {
+    alignSelf: 'flex-start',
+    flexDirection: 'row',
+    alignItems: 'center',
+    gap: 6,
+    backgroundColor: '#FFE8E2',
+    borderWidth: 1,
+    borderColor: '#F5C5B7',
+    borderRadius: 8,
+    paddingHorizontal: 10,
+    paddingVertical: 7,
+    marginBottom: 18,
+  },
+  versionTexto: { fontSize: 12, fontWeight: '700', color: '#C44536' },
   seccionTitulo: { fontSize: 20, fontWeight: 'bold', color: '#E65100', marginBottom: 4 },
   seccionSubtitulo: { fontSize: 13, color: '#666', marginBottom: 14 },
   cardFundacion: {
